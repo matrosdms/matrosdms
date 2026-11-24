@@ -167,6 +167,63 @@ class HeuristicPredictionStrategyTest {
 				.contains("Type 'Gehaltsbezug' like the series");
 	}
 
+	private ContextHistoryService historyWith(java.util.Map<String, List<String>> filenames) {
+		SearchService searchService = Mockito.mock(SearchService.class);
+		ContextHistoryService history = Mockito.mock(ContextHistoryService.class);
+		ReflectionTestUtils.setField(strategy, "searchService", searchService);
+		ReflectionTestUtils.setField(strategy, "contextHistoryService", history);
+		when(searchService.search(any(), anyInt(), anyInt())).thenReturn(new PageImpl<>(List.of()));
+		filenames.forEach((ctx, names) -> when(history.getRecentFilenames(ctx)).thenReturn(names));
+		return history;
+	}
+
+	@Test
+	void anOcrLineAsFileNameSharingAnExtensionAndAFillerWordDecidesNothing() {
+		// the bank's pay slips were named after their first OCR line, so was the tax certificate
+		historyWith(java.util.Map.of("ctx-bank", List.of(
+				"2026-03-01-19-56-27_für den zeitraum 01.11. bis 30.11.2023_ (ste.pdf",
+				"__2020-darlehen-6000265394.pdf")));
+		Candidate bank = new Candidate("ctx-bank", "Sparkasse Ansbach", "");
+
+		DigestResultMessage m = new DigestResultMessage();
+		strategy.analyze("Lohnsteuerbescheinigung für das Kalenderjahr 2022",
+				"1973-09-19_Lohnsteuerbescheinigung für das Kalenderjahr 2022 Nachstehende Daten wurden maschinell an die Finanzverwaltung übertragen..pdf",
+				new ClassificationCandidates(List.of(bank), List.of()), m);
+
+		assertThat(m.getPrediction().getContext()).isNull();
+	}
+
+	@Test
+	void aScannersNamingSchemeStillFindsItsContext() {
+		historyWith(java.util.Map.of(
+				"ctx-employer", List.of("bamf_bezuege_2026_05.pdf", "01032026.pdf"),
+				"ctx-bank", List.of("kontoauszug_2026_05.pdf")));
+		List<Candidate> contexts = List.of(new Candidate("ctx-bank", "Sparkasse", ""),
+				new Candidate("ctx-employer", "Gehaltsbezug", ""));
+
+		HeuristicPredictionStrategy.FilenameMatch match = strategy.scoreContextByFilenameHistory(
+				"bamf_bezuege_2026_11.pdf", contexts);
+
+		assertThat(match.context().uuid()).isEqualTo("ctx-employer");
+		assertThat(match.shared()).containsExactly("bamf", "bezuege");
+		assertThat(match.confidence()).isCloseTo(0.90, org.assertj.core.data.Offset.offset(1e-9));
+		// a name of one word matches a name made the same way
+		historyWith(java.util.Map.of("ctx-vbl", List.of("vbl_2013.pdf"), "ctx-bank", List.of()));
+		assertThat(strategy.scoreContextByFilenameHistory("vbl_2014.pdf",
+				List.of(new Candidate("ctx-vbl", "VBL", ""), new Candidate("ctx-bank", "Sparkasse", "")))
+				.context().uuid()).isEqualTo("ctx-vbl");
+	}
+
+	@Test
+	void namesThatFitTwoContextsEquallyDecideNothing() {
+		historyWith(java.util.Map.of(
+				"ctx-a", List.of("rechnung_2024_03.pdf"),
+				"ctx-b", List.of("rechnung_2024_07.pdf")));
+
+		assertThat(strategy.scoreContextByFilenameHistory("rechnung_2024_11.pdf",
+				List.of(new Candidate("ctx-a", "Stadtwerke", ""), new Candidate("ctx-b", "Telekom", "")))).isNull();
+	}
+
 	@Test
 	void theSentDateAndSubjectOfAnEmailAreKept() {
 		DigestResultMessage m = new DigestResultMessage();

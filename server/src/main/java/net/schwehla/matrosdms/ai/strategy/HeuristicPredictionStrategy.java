@@ -95,12 +95,13 @@ public class HeuristicPredictionStrategy implements IPredictionStrategy {
 		// Scores each context by comparing the incoming filename against filenames
 		// that have already been filed there — no stored patterns needed.
 		if (selectedContext == null && !safeFilename.isBlank()) {
-			Candidate contextByHistory = scoreContextByFilenameHistory(safeFilename, candidates.contexts());
-			if (contextByHistory != null) {
-				selectedContext = contextByHistory;
+			FilenameMatch byName = scoreContextByFilenameHistory(safeFilename, candidates.contexts());
+			if (byName != null) {
+				selectedContext = byName.context();
 				p.setContext(selectedContext.uuid());
-				p.setSummary("Filename matched history for '" + selectedContext.name() + "'");
-				fieldConf.put("context", 0.90);
+				p.setSummary("File name like those in '" + selectedContext.name() + "' ("
+						+ String.join(", ", byName.shared()) + ")");
+				fieldConf.put("context", byName.confidence());
 				log.debug("Heuristic: context matched via filename history → '{}'", selectedContext.name());
 			}
 		}
@@ -288,99 +289,88 @@ public class HeuristicPredictionStrategy implements IPredictionStrategy {
 		p.setSummary(p.getSummary() == null || p.getSummary().isBlank() ? text : p.getSummary() + "; " + text);
 	}
 
+	/** A context whose filed file names resemble the incoming one, and the words they share. */
+	record FilenameMatch(Candidate context, double overlap, Set<String> shared) {
+
+		/** 0.78 at the minimum overlap, 0.90 for a name made the same way. */
+		double confidence() {
+			return 0.60 + 0.30 * overlap;
+		}
+	}
+
+	/** How much of the shorter name the shared words must cover. */
+	static final double FILENAME_MIN_OVERLAP = 0.6;
+
+	/** Words of file names that say nothing about where a document belongs. */
+	private static final Set<String> FILENAME_NOISE = Set.of("der", "die", "das", "den", "dem", "des", "und", "oder",
+			"für", "fuer", "von", "vom", "mit", "zum", "zur", "bei", "bis", "auf", "aus", "nach", "ihr", "ihre", "the",
+			"and", "for", "scan", "scanned", "img", "image", "dok", "doc", "document", "dokument", "datei", "file",
+			"seite", "page", "kopie", "copy", "neu", "new");
+
+	private static final java.util.regex.Pattern FILENAME_WORD = java.util.regex.Pattern.compile("\\p{L}{3,}");
+
 	/**
-	 * Dynamic filename history scorer.
-	 * For each context candidate, fetches the most recently filed documents and
-	 * scores the incoming filename against their actual filenames using two
-	 * signals:
-	 * <ol>
-	 * <li><b>Extension match</b>: ratio of historical files sharing the same
-	 * file extension as the incoming filename (weight 0.5)</li>
-	 * <li><b>Token overlap</b>: Jaccard-like overlap of filename tokens (split on
-	 * {@code [._\- 0-9]}) between the incoming name and the historical corpus
-	 * (weight 0.5)</li>
-	 * </ol>
-	 * Returns the best-scoring context if its combined score exceeds 0.35.
-	 * Returns {@code null} if no context passes the threshold.
+	 * The context whose filed file names the incoming one resembles: a scanner or a person naming files
+	 * the same way ("BAMF_BEZUEGE_2026_05.pdf", "vbl_2013.pdf") says where the next one goes. Each
+	 * filed name is compared on its own with the incoming one, by the words they share, without
+	 * digits, the extension and filler words. A match needs two shared words, or the same words on both
+	 * sides, covering at least {@link #FILENAME_MIN_OVERLAP} of the shorter name. A shared extension
+	 * and a "für" used to be enough: an OCR first line as file name then decided the context of almost
+	 * every PDF. Two contexts matching equally well decide nothing.
 	 */
-	private Candidate scoreContextByFilenameHistory(String incomingFilename, List<Candidate> contexts) {
-		if (contexts == null || contexts.isEmpty() || incomingFilename.isBlank())
+	FilenameMatch scoreContextByFilenameHistory(String incomingFilename, List<Candidate> contexts) {
+		if (contexts == null || contexts.isEmpty() || incomingFilename == null || incomingFilename.isBlank())
+			return null;
+		Set<String> incoming = filenameWords(incomingFilename);
+		if (incoming.isEmpty())
 			return null;
 
-		// Extract extension and tokens from the incoming filename
-		String incomingExt = extractExtension(incomingFilename);
-		java.util.Set<String> incomingTokens = tokenizeFilename(incomingFilename);
-
-		Candidate best = null;
-		double bestScore = 0.35; // minimum threshold
-
+		FilenameMatch best = null;
+		boolean tie = false;
 		for (Candidate ctx : contexts) {
 			try {
 				// Cached (5 min TTL) - otherwise this is one Lucene search per
 				// context for every single ingested document
-				List<String> histFilenames = contextHistoryService.getRecentFilenames(ctx.uuid());
-
-				if (histFilenames.isEmpty())
-					continue;
-
-				// Signal 1: extension match ratio
-				double extScore = 0.0;
-				if (!incomingExt.isEmpty()) {
-					long extMatches = histFilenames.stream()
-							.filter(f -> f.endsWith("." + incomingExt))
-							.count();
-					extScore = (double) extMatches / histFilenames.size();
-				}
-
-				// Signal 2: token overlap (Jaccard-like)
-				java.util.Set<String> corpusTokens = new java.util.HashSet<>();
-				for (String hf : histFilenames) {
-					corpusTokens.addAll(tokenizeFilename(hf));
-				}
-				long shared = incomingTokens.stream()
-						.filter(corpusTokens::contains)
-						.count();
-				java.util.Set<String> union = new java.util.HashSet<>(incomingTokens);
-				union.addAll(corpusTokens);
-				double tokenScore = union.isEmpty() ? 0.0 : (double) shared / union.size();
-
-				double combined = (extScore * 0.5) + (tokenScore * 0.5);
-
-				if (combined > bestScore) {
-					bestScore = combined;
-					best = ctx;
+				for (String filed : contextHistoryService.getRecentFilenames(ctx.uuid())) {
+					Set<String> words = filenameWords(filed);
+					Set<String> shared = new java.util.TreeSet<>(incoming);
+					shared.retainAll(words);
+					if (shared.isEmpty() || (shared.size() < 2 && !words.equals(incoming)))
+						continue;
+					double overlap = (double) shared.size() / Math.min(incoming.size(), words.size());
+					if (overlap < FILENAME_MIN_OVERLAP)
+						continue;
+					int order = best == null ? 1
+							: Comparator.comparingDouble(FilenameMatch::overlap)
+									.thenComparingInt(m -> m.shared().size())
+									.compare(new FilenameMatch(ctx, overlap, shared), best);
+					if (order > 0) {
+						tie = false;
+						best = new FilenameMatch(ctx, overlap, shared);
+					} else if (order == 0 && !best.context().uuid().equals(ctx.uuid())) {
+						tie = true;
+					}
 				}
 			} catch (Exception e) {
 				log.warn("scoreContextByFilenameHistory failed for context '{}': {}", ctx.name(), e.getMessage());
 			}
 		}
-
-		if (best != null) {
-			log.debug("Heuristic filename-history: best context='{}' score={}", best.name(),
-					String.format("%.2f", bestScore));
-		}
+		if (best == null || tie)
+			return null;
+		log.debug("Heuristic filename-history: '{}' overlap={} shared={}", best.context().name(),
+				String.format("%.2f", best.overlap()), best.shared());
 		return best;
 	}
 
-	/** Extracts the lowercase file extension, or empty string if none. */
-	private String extractExtension(String filename) {
-		int dot = filename.lastIndexOf('.');
-		return (dot >= 0 && dot < filename.length() - 1) ? filename.substring(dot + 1).toLowerCase() : "";
-	}
-
-	/**
-	 * Splits a filename into meaningful tokens, ignoring digits and short tokens.
-	 */
-	private java.util.Set<String> tokenizeFilename(String filename) {
-		String base = filename.contains(".") ? filename.substring(0, filename.lastIndexOf('.')) : filename;
-		String[] parts = base.split("[._ \\-]+");
-		java.util.Set<String> tokens = new java.util.HashSet<>();
-		for (String p : parts) {
-			String t = p.toLowerCase().replaceAll("[0-9]", "");
-			if (t.length() >= 3)
-				tokens.add(t);
-		}
-		return tokens;
+	/** The words of a file name: letters only, without its extension and filler words. */
+	static Set<String> filenameWords(String filename) {
+		String base = TitleProposer.withoutExtension(filename).toLowerCase();
+		Set<String> words = new java.util.HashSet<>();
+		java.util.regex.Matcher m = FILENAME_WORD.matcher(base);
+		while (m.find())
+			if (!FILENAME_NOISE.contains(m.group()))
+				words.add(m.group());
+		return words;
 	}
 
 	/**
