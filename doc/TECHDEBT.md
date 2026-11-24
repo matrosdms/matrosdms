@@ -2,6 +2,62 @@
 
 Architecture audit + fix rounds of 2026-07-05 (GUI → backend, deep dive into auto-classification / LLM / prediction).
 **[FIXED]** = repaired during the audit session (round 1 = audit quick wins, round 2 = prioritized fix pass). Everything else is open, ranked.
+Section 0 is the review of 2026-11-24 (after 1.4.2): dependency updates, duplicates, new findings, ranked.
+
+---
+
+## 0. Review 2026-11-24 (after 1.4.2)
+
+### 0.1 Security and updates — do first
+
+| Area | Now | Update | Note |
+|---|---|---|---|
+| npm audit | 7 × high | `npm audit fix` (within semver) | postcss, source-map-js, nanoid, js-yaml, @vue/server-renderer are build-time; **zod < 4.6.6** (memory exhaustion on oversized collections) ships in the bundle |
+| Spring Boot | 3.5.10 | **3.5.16** (patch) | 4.2 is current; see 0.2 |
+| springdoc | 2.8.4 | **2.8.17** (patch) | 3.x needs Boot 4 |
+| PDFBox | 3.0.6 | **3.0.8** (patch) | parses every incoming PDF |
+| Tika | 3.1.0 | **3.4.0** (minor) | parses every incoming file; 4.x is a major |
+| Hibernate Search | 7.1.0 | **7.2.6** (minor) | 8.x goes with Boot 4 / Hibernate 7 |
+| db-scheduler | 15.0.0 | 15.6.0 (minor) | 17.x major |
+| mime4j / jakarta-mail / xz / java-uuid-generator | 0.8.13 / 2.0.1 / 1.11 / 5.1.0 | 0.8.15 / 2.0.2 / 1.12 / 5.2.0 | patches |
+| Frontend, same major | vue 3.5.29, vite 6.4.1, @tanstack/vue-query 5.92, zod 4.3.6, tailwindcss 4.2.1, vue-tsc 3.2.5 … | `npm update` | low risk |
+| Node (frontend-maven-plugin) | v24.0.0 | latest 24.x | early 24 release pinned |
+
+No Dependabot/Renovate configuration exists; every item above was found by hand. **Add `.github/dependabot.yml`** for maven, npm and github-actions (weekly, grouped minor/patch).
+
+### 0.2 Major upgrades — each its own branch, decide when
+
+- **Spring Boot 4** (Spring Framework 7, Jackson 3, Hibernate 7) together with **Hibernate Search 8**, **springdoc 3**, **Tika 4**. 3.5 is the last 3.x line, so this is the one upgrade that cannot be put off for good. Biggest risk: Jackson 3 package rename (`com.fasterxml` → `tools.jackson`) touches every DTO and the pipeline JSON files.
+- Frontend: vite 8 + @vitejs/plugin-vue 6, TypeScript 7, eslint 10, pdfjs-dist 6 (viewer API changes), @vueuse/core 15 (10 → 15), pinia 4, lucide-vue-next 1.0, tailwind-merge 3, splitpanes 4, @tanstack/vue-table 9. Do vite+plugin-vue+vue-tsc together; pdfjs separately with a manual preview test.
+- OpenNLP 3.0 (only the `SimpleTokenizer` is used: low risk), jjwt 0.13, spotless 3.
+
+### 0.3 Classification (found while fixing the pay-slip suggestion, 1.4.2)
+
+- **[FIXED after 1.4.2] File name history decided almost every PDF.** `scoreContextByFilenameHistory` weighed the extension match 0.5 against a 0.35 threshold, so any context whose history was all PDFs passed with no shared word, and a "für" put a Lohnsteuerbescheinigung into the bank account's context at confidence 0.90; the text match (A2) never ran. Now each filed name is compared on its own, without extension, digits and filler words; a match needs two shared words (or the same words on both sides) covering 60 % of the shorter name, a tie between contexts decides nothing, and the confidence follows the overlap.
+- **"The last N documents of a context" are not the last.** `proposeBestKindFromContext` ("last 10") and `ContextHistoryService.getRecentFilenames` take whatever the index returns first for a context filter, with no sort. Sort by issue date (or filing date) descending.
+- **The type vote exists three times** (`proposeBestKindFromContext`, `proposeSimilarDocKind`, `SeriesFinder.kind`), each mapping index tags to kinds slightly differently. One helper.
+- **Ollama strategy fails with current models.** `OllamaRequest` sends neither `think` nor `options.num_ctx`; thinking models (qwen3.5, gemma4) think until Ollama's default context (4096 on CPU-only machines) is full and return nothing after minutes, long prompts get HTTP 400. Default model `llama3` is outdated. Benchmark of 2026-11-24: gemma4:26b best (9/12 contexts, 4/4 tool chat). Send `think:false` (gpt-oss: `"low"`), `num_ctx` 8192, configurable.
+- `PredictionService` rebuilds the kind list (`findAll()` + `getRootFor` per row) for every document — still open (see 1).
+- **[FIXED 1.4.2]** `findBestDate` took the first date in the text → `IssueDateFinder` scores dates by their place in the letter.
+
+### 0.4 Duplicates (clone scan: 8 normalized lines, frontend + server + cli, 26 000 code lines, 58 blocks)
+
+Most Java hits are getter/setter boilerplate shared by DTOs, messages and entities (`MAction`/`DBAction`/`BaseActionMessage`, `MAdminJob`/`DBAdminJob`, `MContext`/`Base*Message`/`Template*`): records for the immutable DTOs would remove them. Worth fixing:
+
+- `GlobalSearch.vue` ↔ `views/search/SearchView.vue`: four blocks (query building, result mapping, keyboard handling). One `useSearchQuery` composable.
+- `throwWithCode` is defined in five services (`Action`, `Category`, `Inbox`, `Item`, `User`); Content-Disposition parsing in two (`ItemService.filenameFromDisposition`, `ReportService.extractFilename`, which loses names with umlauts). Move to `api/`.
+- Form pairs: `ContextCreateForm`/`ContextEditForm`, `AttributeTypeForm`/`AttributeTypeEditForm`; `ItemAddForm` and `ItemEditForm` each repeat the button row for the split and the form-only tab.
+- `ImapServer` ↔ `SmtpServer`: the same accept loop (≈ 17 lines). A small `LoopbackSocketServer` base.
+- `AdminService.sanitizeFilename` (context folders) next to `DocumentFilename` (files): one rule for both.
+
+### 0.5 Dead code and build hygiene
+
+- Dead: `util/DesktopHelper.javax`, `PdfMetadataService` (`injectMetadata` is never called), `PredictionService.resolveAttributeUuid`. `useMatrosData` is marked deprecated and still used in 12 places.
+- `frontend/pom.xml`: `frontend-maven-plugin` has no version (Maven warns the build is unstable).
+- `build-info.properties` sometimes carries `0-SNAPSHOT` although the jar is named after `-Drevision` (seen several times on 2026-11-24 in local builds, also after a correct build). The published 1.4.2 jar is fine (`build.version=1.4.2`, clean CI checkout), so it hits local builds only; likely an ordering issue between `build-info` (bound before `flatten`) and the flattened POM left in the working tree.
+- MapStruct warnings: unmapped target properties in `MUserMapper` (`savedSearches` ×3), `MItemMapper` (`source`, `textParsed`, context fields), `MAttributeMapper` (`system`). Either map them or `ignore = true` on purpose.
+- ESLint: **12 errors** (9 × `no-empty-object-type` in `AppPane`/`BasePane`/`ModalDialog`/`PaneHeader`, 3 unused slot variables) and 490 warnings, 308 of them `no-explicit-any` (was 153 in July). CI runs `vue-tsc` but not ESLint; add `npm run lint` with errors failing the build.
+- `schema.ts` route `/api/api/stream/updates` and the frontend's hard-coded fetch: still open (see 3, item 10).
 
 ---
 
