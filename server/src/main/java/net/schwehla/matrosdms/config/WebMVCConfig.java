@@ -14,8 +14,17 @@ import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 @Configuration
 public class WebMVCConfig implements WebMvcConfigurer {
+
+	/** The application's mapper (JacksonConfig): ISO dates, no nulls, the visibility rules. */
+	private final ObjectMapper objectMapper;
+
+	public WebMVCConfig(ObjectMapper objectMapper) {
+		this.objectMapper = objectMapper;
+	}
 
 	@Override
 	public void configureMessageConverters(List<HttpMessageConverter<?>> converters) {
@@ -24,7 +33,9 @@ public class WebMVCConfig implements WebMvcConfigurer {
 		converters.add(new org.springframework.http.converter.ByteArrayHttpMessageConverter());
 		converters.add(new org.springframework.http.converter.ResourceHttpMessageConverter());
 		converters.add(new org.springframework.http.converter.FormHttpMessageConverter());
-		converters.add(new MappingJackson2HttpMessageConverter());
+		// With the app's mapper: since Spring Framework 7 (Boot 4) this converter is the one that writes
+		// JSON, and a bare one wrote dates as arrays ([2026,1,5]) and every null field
+		converters.add(new MappingJackson2HttpMessageConverter(objectMapper));
 		WebMvcConfigurer.super.configureMessageConverters(converters);
 	}
 }

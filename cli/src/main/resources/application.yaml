@@ -7,7 +7,8 @@ spring:
     banner-mode: off
     log-startup-info: false
     
-  jackson:
+  # Boot 4 defaults to Jackson 3; the CLI still uses Jackson 2 (spring-boot-jackson2, via the server artifact)
+  jackson2:
     serialization:
       indent-output: true
       write-dates-as-timestamps: false

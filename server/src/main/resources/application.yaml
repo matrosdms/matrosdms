@@ -151,11 +151,15 @@ spring:
         # Bootstrap the EntityManagerFactory on a background thread so Hibernate's metadata build
         # overlaps the rest of the context refresh; the first repository call transparently waits.
         bootstrap-mode: deferred
-  jackson:
+  # Boot 4 defaults to Jackson 3; the API stays on Jackson 2 until the code moves (spring-boot-jackson2)
+  jackson2:
     serialization:
       indent-output: true
       write-dates-as-timestamps: false
     default-property-inclusion: "non-null"
+  http:
+    converters:
+      preferred-json-mapper: jackson2
   lifecycle:
     timeout-per-shutdown-phase: 5s
   flyway:
@@ -211,3 +215,7 @@ spring:
       
     hibernate:      
       ddl-auto: none
+      naming:
+        # Boot 4 / Hibernate 7 split after a digit too (sha256Original -> sha256_original); every
+        # existing schema has the Boot 3 names (sha256original). See Boot3PhysicalNamingStrategy.
+        physical-strategy: net.schwehla.matrosdms.config.database.Boot3PhysicalNamingStrategy

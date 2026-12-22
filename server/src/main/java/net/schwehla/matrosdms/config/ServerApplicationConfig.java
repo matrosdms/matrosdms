@@ -22,9 +22,11 @@ public class ServerApplicationConfig {
 	/**
 	 * explicit definition to resolve "More than one TaskExecutor" warning. Uses
 	 * Java 21 Virtual
-	 * Threads for all @Async methods.
+	 * Threads for all @Async methods. Named {@code applicationTaskExecutor} first: Spring Boot 4 bootstraps
+	 * the EntityManagerFactory on it when JPA repositories are deferred (application.yaml), and with more
+	 * than one executor it looks for a bean of exactly that name (an alias is not enough).
 	 */
-	@Bean(name = "taskExecutor")
+	@Bean(name = { "applicationTaskExecutor", "taskExecutor" })
 	public AsyncTaskExecutor taskExecutor() {
 		SimpleAsyncTaskExecutor executor = new SimpleAsyncTaskExecutor("vt-async-");
 		executor.setVirtualThreads(true);

@@ -19,19 +19,19 @@
         <java.version>25</java.version>
 
         <!-- 3rd Party Dependencies (Not Managed by Spring Boot) -->
-        <hibernate-search.version>7.1.0.Final</hibernate-search.version>
-        <db-scheduler.version>15.0.0</db-scheduler.version>
-        <tika.version>3.1.0</tika.version>
-        <pdfbox.version>3.0.6</pdfbox.version>
-        <jjwt.version>0.12.6</jjwt.version>
-        <apache-mime4j.version>0.8.13</apache-mime4j.version>
+        <hibernate-search.version>8.4.2.Final</hibernate-search.version>
+        <db-scheduler.version>17.3.0</db-scheduler.version>
+        <tika.version>3.4.0</tika.version>
+        <pdfbox.version>3.0.8</pdfbox.version>
+        <jjwt.version>0.13.0</jjwt.version>
+        <apache-mime4j.version>0.8.15</apache-mime4j.version>
         <commons-compress.version>1.28.0</commons-compress.version>
-        <xz.version>1.11</xz.version>
-        <java-uuid-generator.version>5.1.0</java-uuid-generator.version>
-        <springdoc.version>2.8.4</springdoc.version>
-        <jakarta-mail.version>2.0.1</jakarta-mail.version>
+        <xz.version>1.12</xz.version>
+        <java-uuid-generator.version>5.2.0</java-uuid-generator.version>
+        <springdoc.version>3.3.0</springdoc.version>
+        <jakarta-mail.version>2.0.2</jakarta-mail.version>
 
-        <opennlp.version>2.5.3</opennlp.version>
+        <opennlp.version>3.0.0</opennlp.version>
         <ahocorasick.version>0.6.3</ahocorasick.version>
 
         <!-- Note: Caffeine, H2, Flyway, and base Jakarta APIs ARE managed by Spring Boot -->
@@ -44,7 +44,7 @@
         <!-- Spring Boot Starters -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
         <!-- Backs the health/info endpoints that application.yaml exposes and the Helm chart's
              liveness/readiness probes hit. Without it /actuator/** falls through to the static
@@ -52,6 +52,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <!-- Boot 4 defaults to Jackson 3; the code and the JSON the API writes stay on Jackson 2 for
+             now (step 1 of the migration). Deprecated in Boot 4, to be dropped with the move to 3. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-jackson2</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -73,6 +79,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-mail</artifactId>
         </dependency>
+        <!-- RestTemplateBuilder (Ollama, embeddings) lives in its own module since Boot 4 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-restclient</artifactId>
+        </dependency>
 
         <!-- TEXT ANALYSIS TOOLS -->
         <dependency>
@@ -93,8 +104,8 @@
             <scope>runtime</scope>
         </dependency>
         <dependency>
-            <groupId>org.flywaydb</groupId>
-            <artifactId>flyway-core</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>
@@ -117,7 +128,7 @@
         <!-- Scheduling (Not managed by Spring Boot) -->
         <dependency>
             <groupId>com.github.kagkarlsson</groupId>
-            <artifactId>db-scheduler-spring-boot-starter</artifactId>
+            <artifactId>db-scheduler-spring-boot-4-starter</artifactId>
             <version>${db-scheduler.version}</version>
         </dependency>
 
@@ -433,7 +444,7 @@
                     <plugin>
                         <groupId>org.springdoc</groupId>
                         <artifactId>springdoc-openapi-maven-plugin</artifactId>
-                        <version>1.4</version>
+                        <version>1.6</version>
                         <executions>
                             <execution>
                                 <id>spec-generate</id>
@@ -565,7 +576,7 @@
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>exec-maven-plugin</artifactId>
-                        <version>3.5.0</version>
+                        <version>3.7.0</version>
                         <executions>
                             <!-- 2. Render the app icon from MatrosBadge, so no binary can drift from the brand. -->
                             <execution>
@@ -717,7 +728,7 @@
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>exec-maven-plugin</artifactId>
-                        <version>3.5.0</version>
+                        <version>3.7.0</version>
                         <executions>
                             <!-- 2. Render the app icon from MatrosBadge, so no binary can drift from the brand. -->
                             <execution>
@@ -839,7 +850,7 @@
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>exec-maven-plugin</artifactId>
-                        <version>3.5.0</version>
+                        <version>3.7.0</version>
                         <executions>
                             <!-- 2. Render the app icon from MatrosBadge, so no binary can drift from the brand. -->
                             <execution>
