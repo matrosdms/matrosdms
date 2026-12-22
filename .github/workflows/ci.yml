@@ -7,7 +7,10 @@ name: CI
 #   main/master  →  :edge        (latest integration, not yet released)
 #   develop      →  :develop     (active development snapshot)
 #   PR           →  build & test only, no push
-#   nightly      →  :nightly     (scheduled, always from main)
+#
+# No schedule: GitHub disables a workflow with a cron trigger after 60 days without repository
+# activity, and that switched off this whole workflow (push and PR triggers included) unnoticed.
+# Run it by hand with workflow_dispatch when needed.
 
 on:
   push:
@@ -16,8 +19,6 @@ on:
       - '**'    # never run on tags — that is release.yml's job
   pull_request:
     branches: [master, main, develop]
-  schedule:
-    - cron: '0 2 * * *'   # nightly from default branch
   workflow_dispatch:
 
 env:
@@ -88,8 +89,6 @@ jobs:
             type=raw,value=edge,enable=${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' }}
             # develop branch → :develop
             type=raw,value=develop,enable=${{ github.ref == 'refs/heads/develop' }}
-            # scheduled nightly → :nightly
-            type=raw,value=nightly,enable=${{ github.event_name == 'schedule' }}
             # always tag with commit sha for traceability
             type=sha,prefix=sha-
 
