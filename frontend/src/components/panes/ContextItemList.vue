@@ -19,7 +19,7 @@ import { useDragDrop } from '@/composables/useDragDrop'
 import { ItemService } from '@/services/ItemService'
 import { parseBackendDate, formatDate } from '@/lib/utils'
 import ModalDialog from '@/components/ui/ModalDialog.vue'
-import { AlertTriangle, Archive, Folder, Loader2, PlusCircle, Pencil, Trash2, Box, Calendar, Tag, Activity, CheckSquare, FolderOpen, Eye, List, FileText, ArrowLeft, Maximize2, Minimize2, Sidebar, GitCommit, RotateCcw, ChevronUp, ChevronDown, ListFilter, Check } from 'lucide-vue-next'
+import { AlertTriangle, Archive, Folder, Loader2, PlusCircle, Pencil, Trash2, Box, Calendar, Tag, Activity, CheckSquare, FolderOpen, Eye, List, FileText, ArrowLeft, Maximize2, Minimize2, Sidebar, GitCommit, RotateCcw, ChevronUp, ChevronDown, ListFilter, Check } from '@lucide/vue'
 import AppPopover from '@/components/ui/AppPopover.vue'
 import { push } from 'notivue'
 import { EStage, ERootCategory, ViewMode, EArchiveFilter } from '@/enums'
@@ -132,7 +132,11 @@ const handleDragEnter = (event: DragEvent) => { if (event.dataTransfer?.types.in
 const handleDragLeave = () => isDragOver.value = false
 const handleDrop = (event: DragEvent) => { isDragOver.value = false; handleDropOnContext(event, dms.selectedContext); setTimeout(refetch, 500) }
 const handleRowDragStart = (event: DragEvent, row: any) => startDrag(event, 'dms-item', row)
-const handleResize = (panes: any[]) => emit('update:layout', panes.map(p => p.size))
+// splitpanes 4 emits { event, index, prevPane, nextPane, panes }; 3.x emitted the panes array itself
+const handleResize = (e: { panes?: { size: number }[] } | { size: number }[]) => {
+  const panes = Array.isArray(e) ? e : e?.panes ?? []
+  if (panes.length) emit('update:layout', panes.map(p => p.size))
+}
 
 const handleRowClick = (item: Item) => { if (item.uuid) dms.setSelectedItem(item) }
 const handleRowEnter = (item: Item) => { if (item.uuid) openDocument(item.uuid, item.name || 'Document') }

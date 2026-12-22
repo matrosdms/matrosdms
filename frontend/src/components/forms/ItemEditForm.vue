@@ -10,7 +10,7 @@ import { ItemService } from '@/services/ItemService'
 import { useHotkeys } from '@/composables/useHotkeys'
 import { push } from 'notivue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { Trash2, FileText, Eye, AlertTriangle, Columns } from 'lucide-vue-next'
+import { Trash2, FileText, Eye, AlertTriangle, Columns } from '@lucide/vue'
 
 const dms = useDmsStore()
 const queryClient = useQueryClient()

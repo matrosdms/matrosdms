@@ -2,7 +2,7 @@
 import { ref, computed, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { AttributeTypeService } from '@/services/AttributeTypeService'
-import { Check, ChevronDown, X } from 'lucide-vue-next'
+import { Check, ChevronDown, X } from '@lucide/vue'
 import { push } from 'notivue'
 import { getAttributeInputComponent, getAttributeInitialValue } from '@/utils/attributeRegistry'
 

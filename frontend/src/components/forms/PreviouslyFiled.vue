@@ -4,7 +4,7 @@
  * the predecessors to compare it with ("Bezügemitteilung 2026-05, 2026-04, …"). Shown as the
  * dropdown of the context chip in the add form's header; the form loads the list.
  */
-import { Columns, FileText, Loader2 } from 'lucide-vue-next'
+import { Columns, FileText, Loader2 } from '@lucide/vue'
 import { formatDate } from '@/lib/utils'
 import type { Item } from '@/types/models'
 

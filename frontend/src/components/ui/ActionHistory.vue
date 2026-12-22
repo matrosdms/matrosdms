@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, nextTick } from 'vue'
-import { MessageSquare, Plus } from 'lucide-vue-next'
+import { MessageSquare, Plus } from '@lucide/vue'
 import { useAuthStore } from '@/stores/auth'
 
 const props = defineProps<{

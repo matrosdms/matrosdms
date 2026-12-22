@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, ShieldAlert, Scale, Lock } from 'lucide-vue-next'
+import { AlertTriangle, ShieldAlert, Scale, Lock } from '@lucide/vue'
 </script>
 
 <template>

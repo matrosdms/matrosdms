@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { AttributeTypeService } from '@/services/AttributeTypeService'
-import { Tag, Trash2, Plus, Check, X, AlertCircle } from 'lucide-vue-next'
+import { Tag, Trash2, Plus, Check, X, AlertCircle } from '@lucide/vue'
 import { getAttributeInputComponent } from '@/utils/attributeRegistry'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
 

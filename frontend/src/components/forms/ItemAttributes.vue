@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { AttributeTypeService } from '@/services/AttributeTypeService'
-import { ChevronRight, Tag, Trash2, ChevronDown, Save, X } from 'lucide-vue-next'
+import { ChevronRight, Tag, Trash2, ChevronDown, Save, X } from '@lucide/vue'
 
 const props = defineProps<{
   modelValue: any[]

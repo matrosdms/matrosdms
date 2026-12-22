@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { CheckCircle2, XCircle, Clock, Play, Timer, CalendarClock, AlertOctagon, ClipboardList } from 'lucide-vue-next'
+import { CheckCircle2, XCircle, Clock, Play, Timer, CalendarClock, AlertOctagon, ClipboardList } from '@lucide/vue'
 import { parseBackendDate, formatDateTime } from '@/lib/utils'
 import { EJobStatus } from '@/enums'
 import { JobService } from '@/services/JobService'

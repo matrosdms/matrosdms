@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Pencil, Archive } from 'lucide-vue-next'
+import { Pencil, Archive } from '@lucide/vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import type { AnyEntity } from '@/types/models'

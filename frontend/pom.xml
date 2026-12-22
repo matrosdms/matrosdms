@@ -13,8 +13,8 @@
     <name>Matrosdms Frontend</name>
 
     <properties>
-        <node.version>v24.0.0</node.version>
-        <npm.version>10.9.2</npm.version>
+        <node.version>v24.24.0</node.version>
+        <npm.version>11.21.3</npm.version>
         <frontend.directory>${project.basedir}</frontend.directory>
         <frontend.install.directory>${project.build.directory}</frontend.install.directory>
     </properties>
@@ -25,6 +25,7 @@
             <plugin>
                 <groupId>com.github.eirslett</groupId>
                 <artifactId>frontend-maven-plugin</artifactId>
+                <version>2.0.2</version>
 
                 <configuration>
                     <workingDirectory>${frontend.directory}</workingDirectory>

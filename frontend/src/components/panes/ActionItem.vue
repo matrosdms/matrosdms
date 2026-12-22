@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { CheckCircle2, Circle, Clock, User, FileText, Folder, ExternalLink } from 'lucide-vue-next'
+import { CheckCircle2, Circle, Clock, User, FileText, Folder, ExternalLink } from '@lucide/vue'
 import { parseBackendDate, formatDate } from '@/lib/utils'
 import { EActionPriority } from '@/enums'
 import { useMatrosData } from '@/composables/useMatrosData'

@@ -3,7 +3,7 @@ import { useDmsStore } from '@/stores/dms'
 import { client } from '@/api/client'
 import { push } from 'notivue'
 import { useQueryClient } from '@tanstack/vue-query'
-import { Archive, FileText } from 'lucide-vue-next'
+import { Archive, FileText } from '@lucide/vue'
 import BaseButton from '@/components/ui/BaseButton.vue' // Updated Import
 
 const dms = useDmsStore()

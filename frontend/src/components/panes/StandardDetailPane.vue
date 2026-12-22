@@ -7,7 +7,7 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseSpinner from '@/components/ui/BaseSpinner.vue'
 import ModalDialog from '@/components/ui/ModalDialog.vue'
 import { ItemService } from '@/services/ItemService'
-import { Sparkles, FileText, AlertTriangle, Database, Hash, Download, ChevronDown, Code } from 'lucide-vue-next'
+import { Sparkles, FileText, AlertTriangle, Database, Hash, Download, ChevronDown, Code } from '@lucide/vue'
 import { push } from 'notivue'
 
 const props = defineProps<{

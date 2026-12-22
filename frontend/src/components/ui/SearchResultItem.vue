@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FileText, ArrowRight, Folder, Box } from 'lucide-vue-next'
+import { FileText, ArrowRight, Folder, Box } from '@lucide/vue'
 import { formatDate } from '@/lib/utils'
 
 const props = withDefaults(defineProps<{

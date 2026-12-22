@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { DownloadCloud, ChevronDown, RefreshCw, LayoutTemplate, Globe } from 'lucide-vue-next'
+import { DownloadCloud, ChevronDown, RefreshCw, LayoutTemplate, Globe } from '@lucide/vue'
 import { TemplateService } from '@/services/TemplateService'
 import { useQuery } from '@tanstack/vue-query'
 import { push } from 'notivue'

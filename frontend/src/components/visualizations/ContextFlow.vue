@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, watch, nextTick } from 'vue'
-import { Calendar, FileText, ArrowDown, Tag, GripVertical, Box, Hash } from 'lucide-vue-next'
+import { Calendar, FileText, ArrowDown, Tag, GripVertical, Box, Hash } from '@lucide/vue'
 import { parseBackendDate, formatDate } from '@/lib/utils'
 import { useDmsStore } from '@/stores/dms'
 import { useDragDrop } from '@/composables/useDragDrop'

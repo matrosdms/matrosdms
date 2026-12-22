@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useVModel } from '@vueuse/core'
 import { cn } from '@/lib/utils'
-import { Sparkles } from 'lucide-vue-next'
+import { Sparkles } from '@lucide/vue'
 
 const props = withDefaults(defineProps<{
   modelValue?: string | number | boolean

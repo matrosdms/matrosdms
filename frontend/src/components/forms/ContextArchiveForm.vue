@@ -2,7 +2,7 @@
 import { useDmsStore } from '@/stores/dms'
 import { push } from 'notivue'
 import { useQueryClient } from '@tanstack/vue-query'
-import { Archive, FolderArchive } from 'lucide-vue-next'
+import { Archive, FolderArchive } from '@lucide/vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import { ContextService } from '@/services/ContextService'
 

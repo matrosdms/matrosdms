@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { Database, Users, Box, Plus, RefreshCw, List, UploadCloud, Activity, Download, ChevronDown } from 'lucide-vue-next'
+import { Database, Users, Box, Plus, RefreshCw, List, UploadCloud, Activity, Download, ChevronDown } from '@lucide/vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useStorage } from '@vueuse/core'
 import { push } from 'notivue'

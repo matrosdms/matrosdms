@@ -10,7 +10,7 @@ import { useDmsStore } from '@/stores/dms'
 import { push } from 'notivue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { CategoryService } from '@/services/CategoryService'
-import { FolderInput, Trash2, X, AlertTriangle } from 'lucide-vue-next'
+import { FolderInput, Trash2, X, AlertTriangle } from '@lucide/vue'
 
 interface CategoryNode { id: string; label: string; }
 

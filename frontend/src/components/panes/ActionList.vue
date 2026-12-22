@@ -10,7 +10,7 @@ import { useDmsStore } from '@/stores/dms'
 import { UserService } from '@/services/UserService'
 import { useListNavigation } from '@/composables/useListNavigation'
 import { useQuery } from '@tanstack/vue-query'
-import { RefreshCw, Plus, CheckSquare, Filter, EyeOff, Eye, CalendarDays } from 'lucide-vue-next'
+import { RefreshCw, Plus, CheckSquare, Filter, EyeOff, Eye, CalendarDays } from '@lucide/vue'
 import { EActionStatus } from '@/enums'
 
 const actionStore = useActionStore()

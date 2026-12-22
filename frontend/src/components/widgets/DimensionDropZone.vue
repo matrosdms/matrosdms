@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { UploadCloud } from 'lucide-vue-next'
+import { UploadCloud } from '@lucide/vue'
 import { push } from 'notivue'
 import AppTag from '@/components/ui/AppTag.vue'
 

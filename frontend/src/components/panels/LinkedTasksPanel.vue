@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { CheckSquare, Plus, Loader2 } from 'lucide-vue-next'
+import { CheckSquare, Plus, Loader2 } from '@lucide/vue'
 import { useActionStore } from '@/stores/action'
 import { useWorkflowStore } from '@/stores/workflow'
 import { useQuery } from '@tanstack/vue-query'

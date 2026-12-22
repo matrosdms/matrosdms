@@ -2,7 +2,7 @@
 import { ref, watch, computed } from 'vue'
 import { formatDateTime } from '@/lib/utils'
 import PostalMime from 'postal-mime'
-import { Paperclip, User, Calendar, Download, Mail } from 'lucide-vue-next'
+import { Paperclip, User, Calendar, Download, Mail } from '@lucide/vue'
 import { push } from 'notivue'
 
 const props = defineProps<{

@@ -14,8 +14,11 @@ const emit = defineEmits(['update:layout', 'toggle-sidebar'])
 const breakpoints = useBreakpoints(breakpointsTailwind)
 const isMobile = breakpoints.smaller('md')
 
-const onResize = (key: 'sidebar' | 'workspace', panes: { size: number }[]) => {
-  emit('update:layout', { key, sizes: panes.map(p => p.size) })
+// splitpanes 4 emits { event, index, prevPane, nextPane, panes }; 3.x emitted the panes array itself
+type ResizedEvent = { panes?: { size: number }[] } | { size: number }[]
+const onResize = (key: 'sidebar' | 'workspace', e: ResizedEvent) => {
+  const panes = Array.isArray(e) ? e : e?.panes ?? []
+  if (panes.length) emit('update:layout', { key, sizes: panes.map(p => p.size) })
 }
 </script>
 

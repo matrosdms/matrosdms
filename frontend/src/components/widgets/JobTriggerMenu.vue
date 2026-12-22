@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Play, ChevronDown, ShieldCheck, Search as SearchIcon, Archive, Check } from 'lucide-vue-next'
+import { Play, ChevronDown, ShieldCheck, Search as SearchIcon, Archive, Check } from '@lucide/vue'
 import { AdminService } from '@/services/AdminService'
 import { push } from 'notivue'
 import { EJobType, EJobTypeLabels } from '@/enums'

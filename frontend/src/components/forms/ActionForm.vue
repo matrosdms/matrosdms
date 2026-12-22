@@ -13,7 +13,7 @@ import { useMatrosData } from '@/composables/useMatrosData'
 import { useActionForm } from '@/composables/useActionForm'
 import { useAdminQueries } from '@/composables/queries/useAdminQueries'
 import { push } from 'notivue'
-import { FileText, Folder, ListChecks, Eye, Check, RotateCcw, X, CheckCircle2 } from 'lucide-vue-next'
+import { FileText, Folder, ListChecks, Eye, Check, RotateCcw, X, CheckCircle2 } from '@lucide/vue'
 import { EActionPriorityList, EActionPriorityLabels, EActionStatusList, EActionStatusLabels, EActionStatus } from '@/enums'
 
 const props = defineProps<{ initialData?: any; contextId?: string; itemId?: string; }>()

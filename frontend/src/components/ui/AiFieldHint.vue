@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Sparkles, Check, X, ArrowRight } from 'lucide-vue-next'
+import { Sparkles, Check, X, ArrowRight } from '@lucide/vue'
 import type { AiFieldProposal } from '@/composables/useItemForm'
 
 const props = defineProps<{

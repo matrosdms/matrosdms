@@ -2,7 +2,7 @@
 import { ref, h, computed, nextTick, type Component } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useDebounceFn, onClickOutside, useStorage } from '@vueuse/core'
-import { Search, Save, Trash2, Star, Terminal, Sparkles, Plus, Folder, Box, Tag, Calendar, Clock, X, Radio, Sun, Moon, Settings, Command, FileText, ExternalLink, Pencil, ArrowRight } from 'lucide-vue-next'
+import { Search, Save, Trash2, Star, Terminal, Sparkles, Plus, Folder, Box, Tag, Calendar, Clock, X, Radio, Sun, Moon, Settings, Command, FileText, ExternalLink, Pencil, ArrowRight } from '@lucide/vue'
 import { push } from 'notivue'
 import { SearchService } from '@/services/SearchService'
 import { SavedSearchService } from '@/services/SavedSearchService'

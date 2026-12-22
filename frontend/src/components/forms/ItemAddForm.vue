@@ -13,7 +13,7 @@ import { useDmsStore } from '@/stores/dms'
 import { useWorkflowStore } from '@/stores/workflow'
 import { useItemForm } from '@/composables/useItemForm'
 import { useHotkeys } from '@/composables/useHotkeys'
-import { Sparkles, FileText, Eye, Columns, Folder, Bug, Wand2, Code, X, Link, Hash, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import { Sparkles, FileText, Eye, Columns, Folder, Bug, Wand2, Code, X, Link, Hash, ChevronDown, ChevronLeft, ChevronRight } from '@lucide/vue'
 import { push } from 'notivue'
 
 const dms = useDmsStore()

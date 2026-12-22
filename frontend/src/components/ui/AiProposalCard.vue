@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Folder, FileType, Calendar, ArrowRight } from 'lucide-vue-next'
+import { Folder, FileType, Calendar, ArrowRight } from '@lucide/vue'
 import { useQuery } from '@tanstack/vue-query'
 import { CategoryService } from '@/services/CategoryService'
 import { ERootCategory } from '@/enums'

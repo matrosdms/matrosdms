@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { User, ChevronDown, LogOut, Settings, ShieldCheck } from 'lucide-vue-next'
+import { User, ChevronDown, LogOut, Settings, ShieldCheck } from '@lucide/vue'
 import { useAuthStore } from '@/stores/auth'
 import { useUIStore } from '@/stores/ui'
 import AppPopover from '@/components/ui/AppPopover.vue'

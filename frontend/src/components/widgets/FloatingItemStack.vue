@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { formatDate } from '@/lib/utils'
-import { Layers, X, Trash2, Maximize2, Minimize2, GripHorizontal, CheckSquare, Square, Folder } from 'lucide-vue-next'
+import { Layers, X, Trash2, Maximize2, Minimize2, GripHorizontal, CheckSquare, Square, Folder } from '@lucide/vue'
 import { useDmsStore } from '@/stores/dms'
 import { useDragDrop } from '@/composables/useDragDrop'
 import { useDraggable } from '@vueuse/core'

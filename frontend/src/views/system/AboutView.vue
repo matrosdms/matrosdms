@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { SystemService } from '@/services/SystemService'
 import { useUIStore } from '@/stores/ui'
-import { ArrowLeft, Server, Cpu, Database, Layers, ShieldCheck, Activity, Terminal, Trash2, AlertCircle, AlertTriangle, CheckCircle, Info, Bug } from 'lucide-vue-next'
+import { ArrowLeft, Server, Cpu, Database, Layers, ShieldCheck, Activity, Terminal, Trash2, AlertCircle, AlertTriangle, CheckCircle, Info, Bug } from '@lucide/vue'
 import LegalText from '@/components/content/LegalText.vue'
 import { parseBackendDate } from '@/lib/utils'
 

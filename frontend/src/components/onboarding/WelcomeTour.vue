@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useStorage } from '@vueuse/core'
-import { X, ArrowRight, Check, Settings, Layout } from 'lucide-vue-next'
+import { X, ArrowRight, Check, Settings, Layout } from '@lucide/vue'
 import { useUIStore } from '@/stores/ui'
 
 const ui = useUIStore()

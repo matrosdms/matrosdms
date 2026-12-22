@@ -5,7 +5,7 @@ import { push } from 'notivue'
 import { 
     Play, RotateCcw, FileText, 
     RefreshCw, ShieldCheck, CheckCircle2, Lock, AlignLeft, AlertTriangle
-} from 'lucide-vue-next'
+} from '@lucide/vue'
 import { useQueryClient } from '@tanstack/vue-query'
 import IndentEditor from '@/components/ui/IndentEditor.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'

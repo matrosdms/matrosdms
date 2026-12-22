@@ -18,7 +18,7 @@ import { useHotkeys } from '@/composables/useHotkeys'
 import {
   ChevronLeft, ChevronRight, ZoomIn, ZoomOut,
   Moon, AlertCircle, Loader2
-} from 'lucide-vue-next'
+} from '@lucide/vue'
 
 // ── Worker — served from the local bundle, never from unpkg ──────────────
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorkerUrl
@@ -68,8 +68,10 @@ const clearCanvas = () => {
 const cleanup = async () => {
   await cancelRender()
   if (pdfDoc.value) {
-    pdfDoc.value.destroy()
+    const doc = pdfDoc.value
     pdfDoc.value = null
+    // pdf.js 5+: the document has no destroy() any more, its loading task tears it and the worker down
+    try { await doc.loadingTask.destroy() } catch { /* already destroyed */ }
   }
   clearCanvas()
   pageNum.value = 1
@@ -102,6 +104,7 @@ const renderPage = async (num: number) => {
     canvas.style.height = `${Math.floor(viewport.height)}px`
 
     const task = page.render({
+      canvas,              // pdf.js 5+: the canvas to draw on; the context below is the one we sized
       canvasContext: ctx,
       viewport,
       transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : undefined,

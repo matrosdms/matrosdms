@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { AttributeTypeService } from '@/services/AttributeTypeService'
-import { Check, X } from 'lucide-vue-next'
+import { Check, X } from '@lucide/vue'
 import { getAttributeInputComponent } from '@/utils/attributeRegistry'
 
 const props = defineProps<{

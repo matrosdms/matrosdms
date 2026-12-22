@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
 import {
   FileText, GripVertical, Loader2, Ban, AlertTriangle, Folder,
   Mail, RefreshCw, Sparkles, Info, FileType, Brain, Cpu, Eye
-} from 'lucide-vue-next'
+} from '@lucide/vue'
 import AiProposalCard from '@/components/ui/AiProposalCard.vue'
 import { useDragDrop } from '@/composables/useDragDrop'
 import { useMatrosData } from '@/composables/useMatrosData'

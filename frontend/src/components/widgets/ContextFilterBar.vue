@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useDmsStore } from '@/stores/dms'
 import { useConfigStore } from '@/stores/config'
-import { Eraser, PlusCircle } from 'lucide-vue-next'
+import { Eraser, PlusCircle } from '@lucide/vue'
 import { ERootCategoryList, type ERootCategoryType } from '@/enums'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import DimensionDropZone from '@/components/widgets/DimensionDropZone.vue'

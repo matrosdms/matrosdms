@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { AlertTriangle, X } from 'lucide-vue-next'
+import { AlertTriangle, X } from '@lucide/vue'
 import { AdminService } from '@/services/AdminService'
 import { queryKeys } from '@/composables/queries/queryKeys'
 import { useAuthStore } from '@/stores/auth'

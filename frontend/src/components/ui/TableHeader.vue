@@ -1,6 +1,6 @@
 <script setup>
 import { FlexRender } from '@tanstack/vue-table'
-import { ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-vue-next'
+import { ArrowUp, ArrowDown, ArrowUpDown } from '@lucide/vue'
 
 defineProps({
   headerGroups: { type: Array, required: true }

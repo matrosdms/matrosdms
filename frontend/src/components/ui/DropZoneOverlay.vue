@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useDmsStore } from '@/stores/dms'
-import { UploadCloud } from 'lucide-vue-next'
+import { UploadCloud } from '@lucide/vue'
 
 const dms = useDmsStore()
 </script>

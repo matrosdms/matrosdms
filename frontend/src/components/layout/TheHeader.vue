@@ -1,6 +1,6 @@
 <script setup>
 import ContextFilterBar from '@/components/widgets/ContextFilterBar.vue'
-import { User, Search, Loader2, WifiOff, LogOut } from 'lucide-vue-next'
+import { User, Search, Loader2, WifiOff, LogOut } from '@lucide/vue'
 import { computed } from 'vue'
 import { store } from '@/store.js'
 import { useIsFetching, useIsMutating } from '@tanstack/vue-query'

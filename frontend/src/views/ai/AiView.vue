@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, nextTick, watch, onMounted } from 'vue'
 import { useStorage, useDateFormat, useNow } from '@vueuse/core'
-import { Send, Bot, User, Trash2, Plus, MessageSquare, AlertCircle, RefreshCw, Eraser } from 'lucide-vue-next'
+import { Send, Bot, User, Trash2, Plus, MessageSquare, AlertCircle, RefreshCw, Eraser } from '@lucide/vue'
 import { AiService } from '@/services/AiService'
 import MasterDetailLayout from '@/components/layout/MasterDetailLayout.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'

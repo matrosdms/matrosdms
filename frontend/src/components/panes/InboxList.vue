@@ -14,7 +14,7 @@ import { ViewMode } from '@/enums'
 import { client } from '@/api/client'
 import { InboxService } from '@/services/InboxService'
 import { ItemService } from '@/services/ItemService'
-import { FileText, RefreshCw, Wand2, UploadCloud, Loader2 } from 'lucide-vue-next'
+import { FileText, RefreshCw, Wand2, UploadCloud, Loader2 } from '@lucide/vue'
 import { push } from 'notivue'
 import type { InboxFile } from '@/types/events'
 

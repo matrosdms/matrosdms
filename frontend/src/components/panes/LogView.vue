@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { formatDate } from '@/lib/utils'
-import { PanelBottomClose, PanelBottomOpen, Layers, Trash2, Bug, Info, CheckCircle, AlertCircle, AlertTriangle } from 'lucide-vue-next'
+import { PanelBottomClose, PanelBottomOpen, Layers, Trash2, Bug, Info, CheckCircle, AlertCircle, AlertTriangle } from '@lucide/vue'
 import { useUIStore } from '@/stores/ui'
 import { useDmsStore } from '@/stores/dms'
 import { useDragDrop } from '@/composables/useDragDrop'

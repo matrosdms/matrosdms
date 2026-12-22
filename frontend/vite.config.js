@@ -13,9 +13,13 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          pdfjs: ['pdfjs-dist'],
-          vendor: ['vue', 'pinia', '@tanstack/vue-query', '@tanstack/vue-table', '@tanstack/vue-virtual'],
+        // Vite 8 (Rolldown) takes manualChunks only as a function: pdfjs on its own (loaded lazily by
+        // the preview), the framework and data libraries together as vendor
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined
+          if (id.includes('/pdfjs-dist/')) return 'pdfjs'
+          if (/\/node_modules\/(vue|@vue|pinia|@tanstack\/vue-(query|table|virtual)|@tanstack\/(query|table|virtual)-core)\//.test(id)) return 'vendor'
+          return undefined
         },
       },
     },

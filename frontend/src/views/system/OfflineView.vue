@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { WifiOff, RefreshCw } from 'lucide-vue-next'
+import { WifiOff, RefreshCw } from '@lucide/vue'
 import { ref, onMounted, onUnmounted } from 'vue'
 
 const props = defineProps<{

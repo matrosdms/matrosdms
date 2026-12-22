@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, nextTick, watch } from 'vue'
-import { Search, X, Terminal, Settings, Plus, Moon, Sun, Sparkles, Command, Folder, Box, Tag, Calendar, Clock, Radio } from 'lucide-vue-next'
+import { Search, X, Terminal, Settings, Plus, Moon, Sun, Sparkles, Command, Folder, Box, Tag, Calendar, Clock, Radio } from '@lucide/vue'
 import { onClickOutside, useDebounceFn } from '@vueuse/core'
 import { useHotkeys } from '@/composables/useHotkeys'
 import { useListNavigation } from '@/composables/useListNavigation'

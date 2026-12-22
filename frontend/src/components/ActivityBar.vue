@@ -1,5 +1,5 @@
 <script setup>
-import { Save, RotateCcw, Settings, PanelLeftClose, Inbox, Tags, CheckSquare, Info, Search, Sparkles } from 'lucide-vue-next'
+import { Save, RotateCcw, Settings, PanelLeftClose, Inbox, Tags, CheckSquare, Info, Search, Sparkles } from '@lucide/vue'
 import { useUIStore } from '@/stores/ui'
 import { useInboxQueries } from '@/composables/queries/useInboxQueries'
 import BaseButton from '@/components/ui/BaseButton.vue'
