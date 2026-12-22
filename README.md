@@ -175,9 +175,9 @@ docker-compose up -d
 ### ☸️ Kubernetes/Helm
 
 ```bash
-# Helm chart available
-helm repo add matrosdms https://charts.matrosdms.org
-helm install my-dms matrosdms/matrosdms
+# The chart is in this repository (no chart repository is published)
+git clone https://github.com/matrosdms/matrosdms.git
+helm install my-dms ./matrosdms/helm/matrosdms
 ```
 
 ### 💻 Development Build

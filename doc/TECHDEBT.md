@@ -25,6 +25,23 @@ Section 0 is the review of 2026-11-24 (after 1.4.2): dependency updates, duplica
 
 No Dependabot/Renovate configuration exists; every item above was found by hand. **Add `.github/dependabot.yml`** for maven, npm and github-actions (weekly, grouped minor/patch).
 
+### 0.1a Spring Boot 4 migration (branch `feature/spring-boot-4`)
+
+Done: Spring Boot 4.2.0 on Java 25 (Spring Framework 7.1, Security 7.2, Hibernate ORM 7.4, Hibernate Search 8.4, Flyway 12, springdoc 3.2, db-scheduler 17.2 with its Boot 4 starter), all library patches of 0.1, Maven plugins, Node 24.22, the npm updates (0 audit findings; vite 8, eslint 10, TypeScript 6.0, pdfjs 6, splitpanes 4, pinia 4, @vueuse 15, `@lucide/vue` instead of the deprecated `lucide-vue-next`, `js-yaml` removed as unused) and the GitHub Actions on their current majors. Found by starting the app, not by the unit tests:
+
+- **Column names.** Hibernate 7 splits after a digit (`sha256Original` → `sha256_original`), even in its own `CamelCaseToUnderscoresNamingStrategy` (deprecated for removal). `Boot3PhysicalNamingStrategy` keeps the names every existing schema has. A start with `ddl-auto=validate` against a fresh Flyway schema checks every entity; worth running in CI.
+- **JSON format.** `WebMVCConfig` registers its own converters; under Spring Framework 7 its bare `MappingJackson2HttpMessageConverter` wrote dates as arrays and every null. It now gets the application's `ObjectMapper`. The JSON is unchanged against 1.4.2.
+- **Deferred JPA bootstrap** needs a bean named `applicationTaskExecutor`.
+- **Jackson** stays on 2 through `spring-boot-jackson2` (`spring.jackson2.*`, `spring.http.converters.preferred-json-mapper: jackson2`). Both are deprecated in Boot 4: moving to Jackson 3 (30 server files, `tools.jackson`) is the next step.
+- pdf.js 5+: `PDFDocumentProxy.destroy()` is gone (teardown via `loadingTask.destroy()`); `page.render` takes the `canvas`. splitpanes 4 emits `{ panes }` instead of the panes array (layout sizes were no longer saved).
+
+Open on the branch: `@tanstack/vue-table` 9 (new table API, `DataTable.vue` needs a rewrite), TypeScript 7 (typescript-eslint supports < 6.1), `@Temporal` on `java.time` fields (Hibernate 7 deprecation), `configureMessageConverters(List)` (deprecated in Framework 7), and springdoc 3 describing `MItem.kindList` as an object and nullable references as `"type":"null"` — fix before regenerating `schema.ts` (`spec/openapi.json` is kept from Boot 3 for now).
+
+### 0.1b Found while testing, also in 1.4.2 (not caused by the migration)
+
+- **Add Document fails on a new database** when no physical store is chosen: `e5f8791` (Feb 2026) changed the applied migration `V10` to `storage_item_identifier NOT NULL`, and the form sends no number for a digital-only document (500, `NULL nicht zulässig`). Older databases still allow NULL, so existing installs work. Fixed on the branch in `MItemMapper` (empty string); needs to go to develop as a hotfix.
+- **A failed database insert leaves the stored file behind.** `ItemIngestionFacade` registers the rollback cleanup after `saveAndFlush`, so an exception in the flush skips it; the store check then reports the file as unknown. Register the synchronization before the store write.
+
 ### 0.2 Major upgrades — each its own branch, decide when
 
 - **Spring Boot 4** (Spring Framework 7, Jackson 3, Hibernate 7) together with **Hibernate Search 8**, **springdoc 3**, **Tika 4**. 3.5 is the last 3.x line, so this is the one upgrade that cannot be put off for good. Biggest risk: Jackson 3 package rename (`com.fasterxml` → `tools.jackson`) touches every DTO and the pipeline JSON files.
