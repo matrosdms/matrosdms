@@ -141,6 +141,11 @@ public abstract class MItemMapper implements BasicMapper {
 	}
 
 	protected void sharedAfterMapping(BaseItemMessage msg, DBItem entity) {
+		// The column is NOT NULL (V10) and the form sends no number for a digital-only document: without
+		// this every Add Document without a physical store failed on a fresh database. Unique together with
+		// the store, so "" only collides within the same store, where numbers are expected.
+		if (entity.getStorageItemIdentifier() == null)
+			entity.setStorageItemIdentifier("");
 		if (msg.getAttributes() != null) {
 			Map<String, Object> cleanMap = new HashMap<>();
 			for (Map.Entry<String, Object> entry : msg.getAttributes().entrySet()) {
