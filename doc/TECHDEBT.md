@@ -23,9 +23,9 @@ Section 0 is the review of 2026-11-24 (after 1.4.2): dependency updates, duplica
 | Frontend, same major | vue 3.5.29, vite 6.4.1, @tanstack/vue-query 5.92, zod 4.3.6, tailwindcss 4.2.1, vue-tsc 3.2.5 … | `npm update` | low risk |
 | Node (frontend-maven-plugin) | v24.0.0 | latest 24.x | early 24 release pinned |
 
-No Dependabot/Renovate configuration exists; every item above was found by hand. **Add `.github/dependabot.yml`** for maven, npm and github-actions (weekly, grouped minor/patch).
+**[DONE 1.5.0]** every update in this table (see 0.1a). No Dependabot/Renovate configuration exists; every item above was found by hand. **Add `.github/dependabot.yml`** for maven, npm and github-actions (weekly, grouped minor/patch).
 
-### 0.1a Spring Boot 4 migration (branch `feature/spring-boot-4`)
+### 0.1a Spring Boot 4 migration (released in 1.5.0)
 
 Done: Spring Boot 4.2.1 on Java 25 (Spring Framework 7.1, Security 7.2, Hibernate ORM 7.4, Hibernate Search 8.4.2, Flyway 12, springdoc 3.3, db-scheduler 17.3 with its Boot 4 starter), all library patches of 0.1, Maven plugins, Node 24.24, the npm updates (0 audit findings; vite 8, eslint 10, TypeScript 6.0, pdfjs 6, splitpanes 4, pinia 4, @vueuse 15, `@lucide/vue` instead of the deprecated `lucide-vue-next`, `js-yaml` removed as unused) and the GitHub Actions on their current majors. Found by starting the app, not by the unit tests:
 
@@ -33,20 +33,22 @@ Done: Spring Boot 4.2.1 on Java 25 (Spring Framework 7.1, Security 7.2, Hibernat
 - **JSON format.** `WebMVCConfig` registers its own converters; under Spring Framework 7 its bare `MappingJackson2HttpMessageConverter` wrote dates as arrays and every null. It now gets the application's `ObjectMapper`. The JSON is unchanged against 1.4.2.
 - **Deferred JPA bootstrap** needs a bean named `applicationTaskExecutor`.
 - **Jackson** stays on 2 through `spring-boot-jackson2` (`spring.jackson2.*`, `spring.http.converters.preferred-json-mapper: jackson2`). Both are deprecated in Boot 4: moving to Jackson 3 (30 server files, `tools.jackson`) is the next step.
+- **Search index.** Hibernate Search 8.4 runs on Lucene 9.12, whose core no longer has the `Lucene99` codec that 1.4.2 and earlier wrote: searches, index writes and even Reindex Search failed on an existing index. Old formats are not kept readable (no `lucene-backward-codecs`): Reindex Search drops and recreates the index instead of purging it, and at start-up an index Lucene cannot read (older format, damage) is rebuilt in the background. A start test does not open the index; test with a search. Going back to 1.4.x after the rebuild needs the index folder deleted.
 - pdf.js 5+: `PDFDocumentProxy.destroy()` is gone (teardown via `loadingTask.destroy()`); `page.render` takes the `canvas`. splitpanes 4 emits `{ panes }` instead of the panes array (layout sizes were no longer saved).
 
-Open on the branch: `@tanstack/vue-table` 9 (new table API, `DataTable.vue` needs a rewrite), TypeScript 7 (typescript-eslint supports < 6.1), `@Temporal` on `java.time` fields (Hibernate 7 deprecation), `configureMessageConverters(List)` (deprecated in Framework 7), and springdoc 3 describing `MItem.kindList` as an object and nullable references as `"type":"null"` — fix before regenerating `schema.ts` (`spec/openapi.json` is kept from Boot 3 for now).
+Still open: `@tanstack/vue-table` 9 (new table API, `DataTable.vue` needs a rewrite), TypeScript 7 (typescript-eslint supports < 6.1), `@Temporal` on `java.time` fields (Hibernate 7 deprecation), `configureMessageConverters(List)` (deprecated in Framework 7), and springdoc 3 describing `MItem.kindList` as an object and nullable references as `"type":"null"` — fix before regenerating `schema.ts` (`spec/openapi.json` is kept from Boot 3 for now).
 
 ### 0.1b Found while testing, also in 1.4.2 (not caused by the migration)
 
-- **Add Document fails on a new database** when no physical store is chosen: `e5f8791` (Feb 2026) changed the applied migration `V10` to `storage_item_identifier NOT NULL`, and the form sends no number for a digital-only document (500, `NULL nicht zulässig`). Older databases still allow NULL, so existing installs work. Fixed on the branch in `MItemMapper` (empty string); needs to go to develop as a hotfix.
+- **Add Document fails on a new database** when no physical store is chosen: `e5f8791` (Feb 2026) changed the applied migration `V10` to `storage_item_identifier NOT NULL`, and the form sends no number for a digital-only document (500, `NULL nicht zulässig`). Older databases still allow NULL, so existing installs work. **[FIXED 1.5.0]** `MItemMapper` stores an empty string.
 - **A failed database insert leaves the stored file behind.** `ItemIngestionFacade` registers the rollback cleanup after `saveAndFlush`, so an exception in the flush skips it; the store check then reports the file as unknown. Register the synchronization before the store write.
+- **Reindex Search right after filing can index the item twice.** Filing schedules an `index-item` task; when db-scheduler picks it up in the same poll as the reindex, both write the item (the mass indexer adds without deleting). The next reindex or edit of the item clears it. Let the reindex wait for pending `index-item` tasks, or skip them while it runs.
 
 ### 0.2 Major upgrades — each its own branch, decide when
 
-- **Spring Boot 4** (Spring Framework 7, Jackson 3, Hibernate 7) together with **Hibernate Search 8**, **springdoc 3**, **Tika 4**. 3.5 is the last 3.x line, so this is the one upgrade that cannot be put off for good. Biggest risk: Jackson 3 package rename (`com.fasterxml` → `tools.jackson`) touches every DTO and the pipeline JSON files.
-- Frontend: vite 8 + @vitejs/plugin-vue 6, TypeScript 7, eslint 10, pdfjs-dist 6 (viewer API changes), @vueuse/core 15 (10 → 15), pinia 4, lucide-vue-next 1.0, tailwind-merge 3, splitpanes 4, @tanstack/vue-table 9. Do vite+plugin-vue+vue-tsc together; pdfjs separately with a manual preview test.
-- OpenNLP 3.0 (only the `SimpleTokenizer` is used: low risk), jjwt 0.13, spotless 3.
+- **[DONE 1.5.0, except Jackson 3 and Tika 4]** **Spring Boot 4** (Spring Framework 7, Jackson 3, Hibernate 7) together with **Hibernate Search 8**, **springdoc 3**, **Tika 4**. 3.5 is the last 3.x line, so this is the one upgrade that cannot be put off for good. Biggest risk: Jackson 3 package rename (`com.fasterxml` → `tools.jackson`) touches every DTO and the pipeline JSON files.
+- **[DONE 1.5.0, except TypeScript 7 and vue-table 9]** Frontend: vite 8 + @vitejs/plugin-vue 6, TypeScript 7, eslint 10, pdfjs-dist 6 (viewer API changes), @vueuse/core 15 (10 → 15), pinia 4, lucide-vue-next 1.0, tailwind-merge 3, splitpanes 4, @tanstack/vue-table 9. Do vite+plugin-vue+vue-tsc together; pdfjs separately with a manual preview test.
+- **[DONE 1.5.0]** OpenNLP 3.0 (only the `SimpleTokenizer` is used: low risk), jjwt 0.13. Open: spotless 3.
 
 ### 0.3 Classification (found while fixing the pay-slip suggestion, 1.4.2)
 
@@ -70,7 +72,7 @@ Most Java hits are getter/setter boilerplate shared by DTOs, messages and entiti
 ### 0.5 Dead code and build hygiene
 
 - Dead: `util/DesktopHelper.javax`, `PdfMetadataService` (`injectMetadata` is never called), `PredictionService.resolveAttributeUuid`. `useMatrosData` is marked deprecated and still used in 12 places.
-- `frontend/pom.xml`: `frontend-maven-plugin` has no version (Maven warns the build is unstable).
+- **[FIXED 1.5.0]** `frontend/pom.xml`: `frontend-maven-plugin` has no version (Maven warns the build is unstable).
 - `build-info.properties` sometimes carries `0-SNAPSHOT` although the jar is named after `-Drevision` (seen several times on 2026-11-24 in local builds, also after a correct build). The published 1.4.2 jar is fine (`build.version=1.4.2`, clean CI checkout), so it hits local builds only; likely an ordering issue between `build-info` (bound before `flatten`) and the flattened POM left in the working tree.
 - MapStruct warnings: unmapped target properties in `MUserMapper` (`savedSearches` ×3), `MItemMapper` (`source`, `textParsed`, context fields), `MAttributeMapper` (`system`). Either map them or `ignore = true` on purpose.
 - ESLint: **12 errors** (9 × `no-empty-object-type` in `AppPane`/`BasePane`/`ModalDialog`/`PaneHeader`, 3 unused slot variables) and 490 warnings, 308 of them `no-explicit-any` (was 153 in July). CI runs `vue-tsc` but not ESLint; add `npm run lint` with errors failing the build.

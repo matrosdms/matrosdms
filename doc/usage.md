@@ -232,6 +232,11 @@ result and log.
 | **Reindex Search**  | Rebuild full-text search index                                                      |
 | **Export Archive**  | Create backup ZIP of all documents                                                  |
 
+The search index is built from the database, so **Reindex Search** throws it away and builds it anew.
+MatrosDMS does the same on its own at start-up when it cannot read the index, for example one written
+by an older version: the log says so, the job shows up in the list, and search is complete again once
+it has finished.
+
 ### Document store check
 
 After every start MatrosDMS compares the document store with the database. If they disagree,
