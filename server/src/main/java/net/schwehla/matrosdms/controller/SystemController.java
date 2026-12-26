@@ -7,7 +7,10 @@
  */
 package net.schwehla.matrosdms.controller;
 
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.info.BuildProperties;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,8 +24,11 @@ import io.swagger.v3.oas.annotations.Operation;
 @RequestMapping("/system")
 public class SystemController {
 
-	@Value("${app.version:1.0.0-SNAPSHOT}")
-	private String appVersion;
+	// The version Maven built into META-INF/build-info.properties. Nothing sets an app.version
+	// property, so reading one always answered "1.0.0-SNAPSHOT". A start from the IDE without a
+	// Maven build has no build info: "dev".
+	@Autowired
+	private ObjectProvider<BuildProperties> buildProperties;
 
 	@Value("${app.server.repository-path}")
 	private String repositoryPath;
@@ -30,8 +36,9 @@ public class SystemController {
 	@GetMapping("/version")
 	@Operation(summary = "Get API Version and System Information")
 	public ResponseEntity<SystemInfoResponse> getVersion() {
+		BuildProperties build = buildProperties.getIfAvailable();
 		SystemInfoResponse response = new SystemInfoResponse(
-				appVersion,
+				build != null && build.getVersion() != null ? build.getVersion() : "dev",
 				"MatrosDMS Server",
 				"OK",
 				formatTenantName(repositoryPath));

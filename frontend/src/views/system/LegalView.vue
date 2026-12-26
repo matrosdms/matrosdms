@@ -55,7 +55,7 @@ import { AlertTriangle, ShieldAlert, Scale, Lock } from '@lucide/vue'
 
         <div class="text-center pt-6 border-t border-gray-100 dark:border-gray-700">
             <p class="text-xs text-gray-400 dark:text-gray-500">
-                MatrosDMS &copy; 2025 Schwehla IT. All rights reserved.<br>
+                &copy; 2025 MatrosDMS. All rights reserved.<br>
                 Licensed for internal use.
             </p>
         </div>

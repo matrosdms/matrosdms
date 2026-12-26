@@ -48,7 +48,7 @@ import { ShieldAlert, Lock, Scale } from '@lucide/vue'
     </section>
 
     <div class="text-xs text-gray-400 pt-4 border-t border-gray-100">
-        &copy; 2025 Schwehla IT. All rights reserved.
+        &copy; 2025 MatrosDMS. All rights reserved.
     </div>
   </div>
 </template>

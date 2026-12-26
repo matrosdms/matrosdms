@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
+import { SystemService } from '@/services/SystemService'
 import { client } from '@/api/client'
 import { push } from 'notivue'
 import { LogIn, Sparkles, UserPlus, ShieldAlert, X, FileText } from '@lucide/vue'
@@ -24,8 +25,11 @@ const isLoading = ref(false)
 const acceptedLegal = ref(false)
 const acceptedSensitivePolicy = ref(false)
 const showLegalModal = ref(false)
+const appVersion = ref('')
 
 onMounted(async () => {
+  // The version is a footnote: if it cannot be read, the login simply shows none
+  SystemService.getVersion().then(info => { appVersion.value = info?.version || '' }).catch(() => {})
   try {
     const { data, error, response } = await client.GET("/api/auth/status")
     
@@ -186,7 +190,9 @@ const acceptLegal = () => {
       </div>
 
       <template #footer>
-          <div class="w-full text-center text-xs text-muted-foreground pt-4">&copy; 2025 Schwehla IT</div>
+          <div class="w-full text-center pt-4 text-[10px] font-mono tracking-wide text-muted-foreground/60 select-text">
+              <span v-if="appVersion">v{{ appVersion }}</span>
+          </div>
       </template>
     </BaseCard>
 
