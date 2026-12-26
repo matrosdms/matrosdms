@@ -3,10 +3,12 @@ name: CI
 # Gitflow CI — runs on branch pushes and PRs only.
 # Tags are intentionally excluded — releases are handled by release.yml.
 #
-# Branch → Docker tag mapping:
+# Branch → Docker tag mapping, on GHCR only (ghcr.io/matrosdms/matrosdms):
 #   main/master  →  :edge        (latest integration, not yet released)
 #   develop      →  :develop     (active development snapshot)
 #   PR           →  build & test only, no push
+# Docker Hub (mschwehl/matrosdms) gets releases only, from release.yml, so its tag list stays
+# the released versions and nothing else.
 #
 # No schedule: GitHub disables a workflow with a cron trigger after 60 days without repository
 # activity, and that switched off this whole workflow (push and PR triggers included) unnoticed.
@@ -24,7 +26,6 @@ on:
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
-  DOCKERHUB_IMAGE: mschwehl/matrosdms
 
 jobs:
 
@@ -58,7 +59,7 @@ jobs:
       - name: Build backend + frontend
         run: mvn -B install -Pwith-frontend
 
-      # ---- Docker build & push (branches only, not PRs) ----
+      # ---- Docker build & push to GHCR (branches only, not PRs; Docker Hub: release.yml) ----
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
@@ -70,20 +71,12 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Log in to Docker Hub
-        if: github.event_name != 'pull_request'
-        uses: docker/login-action@v4
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
       - name: Extract metadata for Docker
         id: meta
         uses: docker/metadata-action@v6
         with:
           images: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-            ${{ env.DOCKERHUB_IMAGE }}
           tags: |
             # main/master → :edge (integrated but not released)
             type=raw,value=edge,enable=${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' }}
