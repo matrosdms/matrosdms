@@ -10,6 +10,7 @@ package net.schwehla.matrosdms.bootstrap;
 import java.awt.Desktop;
 import java.awt.GraphicsEnvironment;
 import java.net.URI;
+import java.time.Instant;
 import java.util.concurrent.CompletableFuture;
 
 import org.slf4j.Logger;
@@ -24,6 +25,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
+import com.github.kagkarlsson.scheduler.Scheduler;
+import com.github.kagkarlsson.scheduler.task.Task;
+
+import net.schwehla.matrosdms.config.DbSchedulerConfig;
 import net.schwehla.matrosdms.domain.core.EArchiveFilter;
 import net.schwehla.matrosdms.search.SearchCriteria;
 import net.schwehla.matrosdms.service.InboxWatchService;
@@ -68,6 +73,10 @@ public class SpringBootAfterStarter implements ApplicationListener<ApplicationRe
 	AttributeService attributeService;
 	@Autowired
 	ActionService actionService;
+	@Autowired
+	Scheduler scheduler;
+	@Autowired
+	Task<Void> reindexTask;
 
 	// NEW: Inject Cleanup Job
 	@Autowired
@@ -99,8 +108,11 @@ public class SpringBootAfterStarter implements ApplicationListener<ApplicationRe
 				2525,
 				1143);
 
-		// 3. Data Warm-up & Housekeeping
-		CompletableFuture.runAsync(this::warmUpSystem);
+		// 3. Search index check, data warm-up & housekeeping
+		CompletableFuture.runAsync(() -> {
+			rebuildUnreadableSearchIndex();
+			warmUpSystem();
+		});
 
 		// NEW: Cleanup tokens immediately (for desktop/dev usage patterns)
 		CompletableFuture.runAsync(() -> {
@@ -120,6 +132,28 @@ public class SpringBootAfterStarter implements ApplicationListener<ApplicationRe
 			CompletableFuture.runAsync(this::openBrowser);
 		}
 
+	}
+
+	// An index this Lucene cannot read (written in an older format by a previous release, or damaged)
+	// fails every search and every write. It is derived from the database, so it is rebuilt in the
+	// background: the Reindex Search job, under the same instance id as the System Jobs button.
+	private void rebuildUnreadableSearchIndex() {
+		try {
+			searchService.countIndexedItems();
+		} catch (RuntimeException e) {
+			if (!SearchService.isUnreadableIndex(e)) {
+				log.warn("Search index check failed: {}", e.getMessage());
+				return;
+			}
+			log.warn("Search index cannot be read ({}). Rebuilding it from the database in the background.",
+					e.getMessage());
+			try {
+				scheduler.scheduleIfNotExists(reindexTask.instance(DbSchedulerConfig.JOB_INSTANCE), Instant.now());
+			} catch (RuntimeException scheduleFailure) {
+				log.error("Search index rebuild could not be scheduled: {}. Run Reindex Search under System Jobs.",
+						scheduleFailure.getMessage());
+			}
+		}
 	}
 
 	private void warmUpSystem() {

@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.github.kagkarlsson.scheduler.Scheduler;
 import com.github.kagkarlsson.scheduler.task.Task;
 
+import net.schwehla.matrosdms.config.DbSchedulerConfig;
 import net.schwehla.matrosdms.domain.admin.EJobType;
 import net.schwehla.matrosdms.domain.api.StoreCheckResponse;
 import net.schwehla.matrosdms.service.management.H2BackupService;
@@ -55,7 +56,7 @@ public class AdminController {
 
 		// One instance id per job: while a run is queued or running, a second start is refused
 		// instead of running the same job twice side by side.
-		String instanceId = "manual";
+		String instanceId = DbSchedulerConfig.JOB_INSTANCE;
 		Task<Void> task = switch (type) {
 			case REINDEX_SEARCH -> reindexTask;
 			case INTEGRITY_CHECK -> integrityTask;

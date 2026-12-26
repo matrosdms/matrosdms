@@ -15,6 +15,10 @@ import java.util.stream.Collectors;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 
+import org.apache.lucene.index.CorruptIndexException;
+import org.apache.lucene.index.IndexFormatTooNewException;
+import org.apache.lucene.index.IndexFormatTooOldException;
+import org.apache.lucene.index.IndexNotFoundException;
 import org.hibernate.search.engine.search.common.BooleanOperator;
 import org.hibernate.search.engine.search.predicate.dsl.PredicateFinalStep;
 import org.hibernate.search.engine.search.predicate.dsl.SearchPredicateFactory;
@@ -53,6 +57,36 @@ public class SearchService {
 		if (item != null) {
 			searchSession.indexingPlan().addOrUpdate(item);
 		}
+	}
+
+	/** Opens the index readers, so it fails when Lucene cannot read the index on disk. */
+	@Transactional(readOnly = true)
+	public long countIndexedItems() {
+		return org.hibernate.search.mapper.orm.Search.session(entityManager)
+				.search(DBItem.class)
+				.where(f -> f.matchAll())
+				.fetchTotalHitCount();
+	}
+
+	/**
+	 * True when a failure says the index on disk is unusable as such: written in a format this
+	 * Lucene does not read (an index from an older release) or damaged. The index is derived from
+	 * the database, so the answer is a rebuild, not a compatibility layer for old formats.
+	 */
+	public static boolean isUnreadableIndex(Throwable failure) {
+		Throwable t = failure;
+		for (int depth = 0; t != null && depth < 20; depth++, t = t.getCause()) {
+			if (t instanceof IndexFormatTooOldException || t instanceof IndexFormatTooNewException
+					|| t instanceof CorruptIndexException || t instanceof IndexNotFoundException) {
+				return true;
+			}
+			// A codec that is not on the classpath: Lucene 9.12 dropped Lucene99 (MatrosDMS <= 1.4.2)
+			if (t instanceof IllegalArgumentException && t.getMessage() != null
+					&& t.getMessage().startsWith("Could not load codec")) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	@Transactional(readOnly = true)
@@ -295,11 +329,14 @@ public class SearchService {
 	// an outer transaction only pins a connection for the whole reindex run. Without one,
 	// Search.session(entityManager) fails (HSEARCH800016: the shared EntityManager only exists
 	// inside a transaction), so the indexer comes from the mapping, which needs no session.
+	// The index is dropped and created anew rather than purged: a purge has to open the old index,
+	// which fails when it is in a format this Lucene does not read, or damaged.
 	public void reindexAll() {
 		try {
 			org.hibernate.search.mapper.orm.Search.mapping(entityManagerFactory)
 					.scope(DBItem.class)
 					.massIndexer()
+					.dropAndCreateSchemaOnStart(true)
 					.startAndWait();
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();

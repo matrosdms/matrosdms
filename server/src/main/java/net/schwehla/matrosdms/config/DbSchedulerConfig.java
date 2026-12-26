@@ -41,6 +41,10 @@ public class DbSchedulerConfig {
 	public static final String TASK_INTEGRITY = "integrity-check";
 	public static final String TASK_EXPORT = "export-archive";
 
+	// One instance id per job type for runs started on demand (System Jobs button, start-up repair):
+	// while one is queued or running, scheduleIfNotExists refuses a second instead of running both.
+	public static final String JOB_INSTANCE = "manual";
+
 	// Inject MessageBus to notify UI when long-running jobs finish
 	@Autowired
 	VUEMessageBus messageBus;
